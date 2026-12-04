@@ -10,7 +10,10 @@ import {
   loadCardsFromSession,
   nextInColumn,
   saveCardsToSession,
+  STAGE_COLUMN_METRICS,
+  applyFactoryFields,
   upNextCards,
+  type StagedColumnId,
 } from "@/lib/kanban";
 
 const COLUMN_HINT: Record<KanbanColumnId, string> = {
@@ -58,7 +61,9 @@ export function KanbanBoard() {
     setCards((prev) => {
       const existing = prev.find((c) => c.id === cardId);
       if (!existing || existing.column === column) return prev;
-      const next = prev.map((c) => (c.id === cardId ? { ...c, column } : c));
+      const next = prev.map((c) =>
+        c.id === cardId ? applyFactoryFields({ ...c, column }) : c,
+      );
       saveCardsToSession(next);
       return next;
     });
@@ -116,6 +121,9 @@ export function KanbanBoard() {
                       {columnCards.length} · <span className="text-warn">sample</span>
                     </span>
                   </div>
+                  {col.id !== "queue" ? (
+                    <ColumnStageMetrics column={col.id as StagedColumnId} />
+                  ) : null}
                   {nextUp && col.id !== "complete" ? (
                     <div className="px-3 py-1.5 border-b border-line/60 bg-panel-2/80 text-[10px]">
                       <span className="text-muted uppercase tracking-wide">{COLUMN_HINT[col.id]}: </span>
@@ -190,10 +198,77 @@ export function KanbanBoard() {
   );
 }
 
+function ColumnStageMetrics({ column }: { column: StagedColumnId }) {
+  const m = STAGE_COLUMN_METRICS[column];
+  return (
+    <div className="px-3 py-2 border-b border-line/60 bg-panel-2/50 text-[9px] text-muted">
+      <div className="text-[8px] uppercase tracking-wide text-warn font-semibold mb-1">
+        Stage metrics · sample
+      </div>
+      <div className="flex flex-wrap gap-x-2 gap-y-0.5 tabular-nums">
+        <span>
+          <b className="text-text">{m.agents}</b> agents
+        </span>
+        <span>·</span>
+        <span>
+          <b className="text-text">{m.prs}</b> PRs
+        </span>
+        <span>·</span>
+        <span>
+          <b className="text-text">{m.tokens}</b> tok
+        </span>
+        <span>·</span>
+        <span>
+          <b className="text-text">{m.programs}</b> apps
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function ColumnBadge({ column }: { column: KanbanColumnId }) {
   const label = KANBAN_COLUMNS.find((c) => c.id === column)?.title ?? column;
   return (
     <span className="text-[9px] uppercase tracking-wide text-accent-link font-bold">{label}</span>
+  );
+}
+
+function CardMetricsRow({ metrics }: { metrics: NonNullable<MigrationCard["factory"]>["metrics"] }) {
+  return (
+    <div className="mt-2 pt-2 border-t border-line/70 flex flex-wrap gap-x-2 gap-y-0.5 text-[9px] text-muted tabular-nums">
+      <span className="text-[8px] uppercase text-warn font-semibold w-full">App metrics · sample</span>
+      <span>
+        <b className="text-text">{metrics.agents}</b> agt
+      </span>
+      <span>·</span>
+      <span>
+        <b className="text-text">{metrics.prs}</b> PR
+      </span>
+      <span>·</span>
+      <span>
+        <b className="text-text">{metrics.tokens}</b> tok
+      </span>
+    </div>
+  );
+}
+
+function CardEconomics({
+  economics,
+}: {
+  economics: NonNullable<MigrationCard["factory"]>["economics"];
+}) {
+  return (
+    <div className="mt-2 space-y-1 text-[9px] leading-snug">
+      <div className="text-[8px] uppercase text-warn font-semibold">Economics · illustrative · sample</div>
+      <div>
+        <span className="text-muted">Expected value: </span>
+        <span className="text-text font-semibold">{economics.expectedValue}</span>
+      </div>
+      <div>
+        <span className="text-muted">Hard savings: </span>
+        <span className="text-text font-semibold">{economics.costSavings}</span>
+      </div>
+    </div>
   );
 }
 
@@ -218,6 +293,7 @@ function KanbanCardView({
   onDragEnd: () => void;
 }) {
   const human = Boolean(card.humanAction);
+  const showFactory = card.column !== "queue" && card.factory;
 
   const inner = (
     <>
@@ -250,6 +326,12 @@ function KanbanCardView({
             </div>
           ) : card.agentNote ? (
             <div className="text-[10px] text-muted mt-1.5 italic">{card.agentNote}</div>
+          ) : null}
+          {showFactory ? (
+            <>
+              <CardMetricsRow metrics={card.factory!.metrics} />
+              <CardEconomics economics={card.factory!.economics} />
+            </>
           ) : null}
         </div>
       </div>

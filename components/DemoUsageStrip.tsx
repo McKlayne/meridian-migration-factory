@@ -8,21 +8,23 @@ const DEMO_USAGE = [
 export function DemoUsageStrip() {
   return (
     <section
-      className="rounded-lg border border-line bg-panel px-3 py-2.5 md:px-4"
+      className="rounded-lg border border-line bg-panel px-3 py-3 md:px-5 md:py-4"
       aria-label="Factory usage thus far"
     >
-      <div className="flex flex-wrap items-center gap-2 mb-2">
+      <div className="flex flex-wrap items-center gap-2 mb-3">
         <span className="text-[10px] font-bold uppercase tracking-wide text-muted">
           Usage thus far
         </span>
         <span className="badge badge-mock text-[9px]">demo metrics · sample only</span>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {DEMO_USAGE.map((item) => (
-          <div key={item.label} className="rounded-md border border-line bg-panel-2 px-3 py-2">
+          <div key={item.label} className="rounded-md border border-line bg-panel-2 px-3 py-3 md:py-4">
             <div className="text-[10px] text-muted uppercase tracking-wide">{item.label}</div>
-            <div className="text-lg font-bold text-text tabular-nums leading-tight">{item.value}</div>
-            <div className="text-[9px] text-warn mt-0.5">{item.sub} · sample</div>
+            <div className="text-3xl md:text-4xl font-bold text-text tabular-nums leading-none mt-1 tracking-tight">
+              {item.value}
+            </div>
+            <div className="text-[9px] text-warn mt-1.5">{item.sub} · sample</div>
           </div>
         ))}
       </div>

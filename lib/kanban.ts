@@ -1,5 +1,16 @@
 export type KanbanColumnId = "queue" | "discovery" | "working" | "complete";
 
+export type CardFactoryMetrics = {
+  agents: string;
+  prs: string;
+  tokens: string;
+};
+
+export type CardEconomics = {
+  expectedValue: string;
+  costSavings: string;
+};
+
 export type MigrationCard = {
   id: string;
   slug?: string;
@@ -14,7 +25,80 @@ export type MigrationCard = {
   /** Feature-level drill-down hint (portfolio card only) */
   programNote?: string;
   column: KanbanColumnId;
+  /** Shown in Discovery / Working / Complete only */
+  factory?: {
+    metrics: CardFactoryMetrics;
+    economics: CardEconomics;
+  };
 };
+
+export type StagedColumnId = Exclude<KanbanColumnId, "queue">;
+
+export const STAGE_COLUMN_METRICS: Record<
+  StagedColumnId,
+  { agents: string; prs: string; tokens: string; programs: string }
+> = {
+  discovery: { agents: "6", prs: "0", tokens: "420K", programs: "2" },
+  working: { agents: "5", prs: "1", tokens: "380K", programs: "1" },
+  complete: { agents: "3", prs: "1", tokens: "190K", programs: "1" },
+};
+
+const FACTORY_ENRICHMENT: Record<
+  string,
+  { metrics: CardFactoryMetrics; economics: CardEconomics }
+> = {
+  "app-core-deposits": {
+    metrics: { agents: "5", prs: "1", tokens: "380K" },
+    economics: {
+      expectedValue: "~$4.2M NPV · deposit posting reliability",
+      costSavings: "~$890K/yr · MIPS + 2.5 FTE ops (INTACC01 path)",
+    },
+  },
+  "app-loan-servicing": {
+    metrics: { agents: "3", prs: "0", tokens: "240K" },
+    economics: {
+      expectedValue: "~$2.8M NPV · amortization accuracy uplift",
+      costSavings: "~$520K/yr · batch re-run reduction",
+    },
+  },
+  "app-check-image": {
+    metrics: { agents: "3", prs: "0", tokens: "180K" },
+    economics: {
+      expectedValue: "~$1.1M NPV · archive & exchange SLA",
+      costSavings: "~$310K/yr · tape-retention footprint",
+    },
+  },
+  "app-gl-reg": {
+    metrics: { agents: "3", prs: "1", tokens: "190K" },
+    economics: {
+      expectedValue: "~$3.5M NPV · regulatory close acceleration",
+      costSavings: "~$640K/yr · mainframe window shrink",
+    },
+  },
+  "app-wire-ach": {
+    metrics: { agents: "2", prs: "0", tokens: "95K" },
+    economics: {
+      expectedValue: "~$5.1M NPV · treasury settlement risk",
+      costSavings: "~$720K/yr · CICS region consolidation",
+    },
+  },
+  "app-branch-pricing": {
+    metrics: { agents: "2", prs: "0", tokens: "60K" },
+    economics: {
+      expectedValue: "~$0.9M NPV · branch rate consistency",
+      costSavings: "~$180K/yr · VB6 desktop support",
+    },
+  },
+};
+
+export function applyFactoryFields(card: MigrationCard): MigrationCard {
+  if (card.column === "queue") {
+    return { ...card, factory: undefined };
+  }
+  const pack = FACTORY_ENRICHMENT[card.id];
+  if (!pack) return card;
+  return { ...card, factory: pack };
+}
 
 export const KANBAN_COLUMNS: {
   id: KanbanColumnId;
@@ -61,7 +145,7 @@ const COLUMN_RANK: Record<KanbanColumnId, number> = {
 };
 
 /** Application portfolio — one card per enterprise system (fictional Meridian names). */
-export const INITIAL_MIGRATION_CARDS: MigrationCard[] = [
+const RAW_MIGRATION_CARDS: MigrationCard[] = [
   {
     id: "app-core-deposits",
     slug: "intacc01",
@@ -119,6 +203,9 @@ export const INITIAL_MIGRATION_CARDS: MigrationCard[] = [
   },
 ];
 
+export const INITIAL_MIGRATION_CARDS: MigrationCard[] =
+  RAW_MIGRATION_CARDS.map(applyFactoryFields);
+
 export function upNextCards(cards: MigrationCard[], limit = 3): MigrationCard[] {
   return [...cards]
     .filter((c) => c.column !== "complete")
@@ -145,7 +232,7 @@ export function nextInColumn(cards: MigrationCard[], column: KanbanColumnId): Mi
   return inCol[0];
 }
 
-const STORAGE_KEY = "grok-build-kanban-portfolio-v2";
+const STORAGE_KEY = "grok-build-kanban-portfolio-v3";
 
 export function loadCardsFromSession(): MigrationCard[] | null {
   if (typeof window === "undefined") return null;
@@ -154,7 +241,7 @@ export function loadCardsFromSession(): MigrationCard[] | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as MigrationCard[];
     if (!Array.isArray(parsed)) return null;
-    return parsed;
+    return parsed.map(applyFactoryFields);
   } catch {
     return null;
   }

@@ -1,4 +1,5 @@
 import { AppChrome } from "@/components/AppChrome";
+import { EstateMap } from "@/components/EstateMap";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { ProjectsBanner } from "@/components/ProjectsBanner";
 
@@ -9,15 +10,18 @@ export default function Home() {
         <ProjectsBanner />
         <section className="rounded-lg border border-line bg-panel p-3 md:p-4">
           <div className="flex flex-wrap items-baseline gap-2 mb-1">
-            <h1 className="text-lg font-bold">Migration board</h1>
-            <span className="badge badge-mock text-[10px]">Kanban · sample queue only</span>
+            <h1 className="text-lg font-bold">Application portfolio board</h1>
+            <span className="badge badge-mock text-[10px]">CTO view · synthetic estate</span>
           </div>
-          <p className="text-xs text-muted max-w-3xl">
-            Drag work items across Queue → Discovery → Working → Complete. Open{" "}
-            <strong className="text-text font-semibold">INTACC01</strong> in Working for the full
-            seven-stage factory view linked to the COBOL demo repository.
+          <p className="text-xs text-muted max-w-3xl leading-relaxed">
+            Estate overview for Meridian Financial Group: migration factory throughput across the{" "}
+            <strong className="text-text font-semibold">application portfolio</strong>, not sprint
+            tasks or batch job names. Each card is one enterprise system. Open{" "}
+            <strong className="text-text font-semibold">Meridian Core Deposits</strong> in Working for
+            INTACC01 drill-down and the live COBOL sample factory.
           </p>
         </section>
+        <EstateMap />
         <KanbanBoard />
       </main>
     </AppChrome>

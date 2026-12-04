@@ -2,12 +2,16 @@ import Link from "next/link";
 
 type NavKey = "home" | "factory";
 
+type BreadcrumbSegment = { label: string; href?: string };
+
 export function AppChrome({
   children,
   activeNav,
+  breadcrumb,
 }: {
   children: React.ReactNode;
   activeNav: NavKey;
+  breadcrumb?: BreadcrumbSegment[];
 }) {
   return (
     <>
@@ -30,7 +34,7 @@ export function AppChrome({
                 : "border-transparent text-muted hover:text-text hover:border-line",
             ].join(" ")}
           >
-            Home
+            Portfolio
           </Link>
           <Link
             href="/migrations/intacc01"
@@ -50,6 +54,22 @@ export function AppChrome({
           </span>
           <span className="badge">Estate: COBOL core + VB6 tools</span>
         </div>
+        {breadcrumb?.length ? (
+          <div className="w-full flex flex-wrap items-center gap-1.5 text-[10px] text-muted border-t border-line/60 pt-2 mt-1">
+            {breadcrumb.map((seg, i) => (
+              <span key={`${seg.label}-${i}`} className="flex items-center gap-1.5">
+                {i > 0 ? <span aria-hidden>→</span> : null}
+                {seg.href ? (
+                  <Link href={seg.href} className="text-accent-link hover:underline font-semibold">
+                    {seg.label}
+                  </Link>
+                ) : (
+                  <span className="text-text font-semibold">{seg.label}</span>
+                )}
+              </span>
+            ))}
+          </div>
+        ) : null}
       </header>
       {children}
       <footer className="border-t border-line bg-panel px-4 py-3 text-[10px] text-muted text-center md:text-left">

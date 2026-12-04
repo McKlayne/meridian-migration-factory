@@ -37,7 +37,7 @@ export function AppChrome({
             Portfolio
           </Link>
           <Link
-            href="/migrations/intacc01"
+            href="/migrations/intacc01#grok-sdk-architecture"
             className={[
               "px-3 py-1.5 rounded-md border transition-colors",
               activeNav === "factory"

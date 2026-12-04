@@ -13,7 +13,14 @@ export default async function MigrationDetailPage({
   }
 
   return (
-    <AppChrome activeNav="factory">
+    <AppChrome
+      activeNav="factory"
+      breadcrumb={[
+        { label: "Portfolio", href: "/" },
+        { label: "Meridian Core Deposits", href: "/" },
+        { label: "INTACC01 factory" },
+      ]}
+    >
       <FactoryView />
     </AppChrome>
   );

@@ -4,14 +4,45 @@ export type MigrationCard = {
   id: string;
   slug?: string;
   title: string;
+  /** Estate tech + business domain subtitle */
   stack: string;
   priority: "P0" | "P1" | "P2";
   sample: boolean;
   realSample?: boolean;
   humanAction?: string;
   agentNote?: string;
+  /** Feature-level drill-down hint (portfolio card only) */
+  programNote?: string;
   column: KanbanColumnId;
 };
+
+export type EstateSaaSItem = {
+  id: string;
+  name: string;
+  role: string;
+  scopeNote: string;
+};
+
+export const ESTATE_SAAS_RETAIN: EstateSaaSItem[] = [
+  {
+    id: "saas-salesforce",
+    name: "Salesforce",
+    role: "CRM · retail & commercial pipeline",
+    scopeNote: "SaaS — not targeted for COBOL-style migration",
+  },
+  {
+    id: "saas-sap",
+    name: "SAP",
+    role: "ERP · finance & controlling modules",
+    scopeNote: "Retain / integrate only · out of factory scope",
+  },
+  {
+    id: "saas-slack",
+    name: "Slack",
+    role: "Collaboration · ops & engineering",
+    scopeNote: "SaaS — out of factory scope",
+  },
+];
 
 export const KANBAN_COLUMNS: {
   id: KanbanColumnId;
@@ -22,25 +53,25 @@ export const KANBAN_COLUMNS: {
     id: "queue",
     title: "Queue",
     howItWorks:
-      "Backlog migrations waiting for factory capacity; humans prioritize, agents pull when a slot opens.",
+      "Enterprise applications prioritized for factory intake; capacity and risk drive which system moves next.",
   },
   {
     id: "discovery",
     title: "Discovery",
     howItWorks:
-      "Agents map programs, copybooks, and dependencies; humans confirm scope and cutover boundaries.",
+      "Cross-program estate mapping per application boundary — copybooks, batch windows, CICS regions, and cutover scope.",
   },
   {
     id: "working",
     title: "Working",
     howItWorks:
-      "Spec, characterization, transform, and open PRs run on the agent lane; humans approve at CODEOWNERS gates.",
+      "Active modernization per application: specs, characterization, transforms, and PRs on the agent lane; humans approve at gates.",
   },
   {
     id: "complete",
     title: "Complete",
     howItWorks:
-      "Merged and validated migrations (sample rows only in this demo); patterns feed the learning loop.",
+      "Applications exited factory validation (sample outcomes in this demo); patterns feed the learning loop for the portfolio.",
   },
 ];
 
@@ -57,81 +88,59 @@ const COLUMN_RANK: Record<KanbanColumnId, number> = {
   complete: 3,
 };
 
+/** Application portfolio — one card per enterprise system (fictional Meridian names). */
 export const INITIAL_MIGRATION_CARDS: MigrationCard[] = [
   {
-    id: "mig-intacc01",
+    id: "app-core-deposits",
     slug: "intacc01",
-    title: "INTACC01 — nightly savings interest",
-    stack: "COBOL batch · GnuCOBOL tests · PR #1 open",
+    title: "Meridian Core Deposits",
+    stack: "COBOL batch / z/OS · consumer deposits & savings",
     priority: "P0",
     sample: false,
     realSample: true,
+    programNote: "Includes INTACC01 (deposit interest & posting) · COBOL demo PR #1 open",
     humanAction: "Needs @McKlayne approval",
-    agentNote: "Characterization green · awaiting merge",
+    agentNote: "Factory lane active on INTACC01",
     column: "working",
   },
   {
-    id: "mig-vb6-rate",
-    title: "VB6 RateHelper.DaysInYear",
-    stack: "VB6 / branch pricing",
-    priority: "P2",
-    sample: true,
-    column: "queue",
-  },
-  {
-    id: "mig-nightly-post",
-    title: "NIGHTLY-POST batch suite",
-    stack: "COBOL / z/OS JCL",
+    id: "app-wire-ach",
+    title: "Funds Transfer, Wire & ACH",
+    stack: "COBOL-CICS · payments & treasury ops",
     priority: "P1",
     sample: true,
     column: "queue",
   },
   {
-    id: "mig-acctmast",
-    title: "ACCTMAST duplicate-key scrub",
-    stack: "COBOL / VSAM",
+    id: "app-branch-pricing",
+    title: "Branch Pricing & Rate Tools",
+    stack: "VB6 desktop · branch network · COBOL rate feeds",
     priority: "P2",
     sample: true,
     column: "queue",
   },
   {
-    id: "mig-wire-fee",
-    title: "Wire transfer fee calculator",
-    stack: "COBOL + CICS",
-    priority: "P2",
-    sample: true,
-    column: "queue",
-  },
-  {
-    id: "mig-stmt-gen",
-    title: "STMTGEN monthly PDF batch",
-    stack: "COBOL / downstream reporting",
-    priority: "P2",
-    sample: true,
-    agentNote: "Estate map in progress",
-    column: "discovery",
-  },
-  {
-    id: "mig-teller-gl",
-    title: "TELLER-GL reconciliation",
-    stack: "COBOL + flat-file bridge",
+    id: "app-loan-servicing",
+    title: "Loan Servicing & Amortization",
+    stack: "COBOL batch · consumer & mortgage lending",
     priority: "P1",
     sample: true,
-    agentNote: "Copybook inventory draft",
+    agentNote: "Application boundary draft · copybook inventory",
     column: "discovery",
   },
   {
-    id: "mig-check-sort",
-    title: "CHECKSORT archive migration",
-    stack: "COBOL nightly sort",
+    id: "app-check-image",
+    title: "Check Capture & Image Exchange",
+    stack: "COBOL · item processing & archive",
     priority: "P2",
     sample: true,
-    column: "complete",
+    agentNote: "Dependency graph in progress",
+    column: "discovery",
   },
   {
-    id: "mig-passbook",
-    title: "PASSBOOK interest display fix",
-    stack: "COBOL / customer channel",
+    id: "app-gl-reg",
+    title: "General Ledger & Regulatory Reporting",
+    stack: "COBOL batch · finance & FFIEC filings",
     priority: "P2",
     sample: true,
     column: "complete",
@@ -164,7 +173,7 @@ export function nextInColumn(cards: MigrationCard[], column: KanbanColumnId): Mi
   return inCol[0];
 }
 
-const STORAGE_KEY = "grok-build-kanban-demo-v1";
+const STORAGE_KEY = "grok-build-kanban-portfolio-v2";
 
 export function loadCardsFromSession(): MigrationCard[] | null {
   if (typeof window === "undefined") return null;

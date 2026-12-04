@@ -14,9 +14,9 @@ import {
 } from "@/lib/kanban";
 
 const COLUMN_HINT: Record<KanbanColumnId, string> = {
-  queue: "Next to pull",
+  queue: "Next application",
   discovery: "Next in discovery",
-  working: "Needs attention",
+  working: "Human gate",
   complete: "Latest done",
 };
 
@@ -119,7 +119,7 @@ export function KanbanBoard() {
                   {nextUp && col.id !== "complete" ? (
                     <div className="px-3 py-1.5 border-b border-line/60 bg-panel-2/80 text-[10px]">
                       <span className="text-muted uppercase tracking-wide">{COLUMN_HINT[col.id]}: </span>
-                      <span className="font-semibold text-text">{nextUp.title.split("—")[0].trim()}</span>
+                      <span className="font-semibold text-text">{nextUp.title}</span>
                       {nextUp.humanAction && (
                         <span className="ml-1 text-warn font-semibold">· {nextUp.humanAction}</span>
                       )}
@@ -145,7 +145,7 @@ export function KanbanBoard() {
         <aside className="w-full lg:w-[220px] shrink-0 rounded-lg border border-line bg-panel p-3 space-y-3">
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wide text-muted">Up next</h3>
-            <p className="text-[10px] text-muted mt-0.5">Board-wide · priority &amp; human gates</p>
+            <p className="text-[10px] text-muted mt-0.5">Applications · human gates first</p>
           </div>
           <ul className="space-y-2">
             {upNext.map((card) => (
@@ -163,7 +163,8 @@ export function KanbanBoard() {
             ))}
           </ul>
           <p className="text-[10px] text-muted border-t border-line pt-2">
-            Drag cards between columns to simulate factory flow. Positions persist for this browser session only.
+            Drag application cards between columns to simulate portfolio flow. Positions persist for this
+            browser session only.
           </p>
         </aside>
       </div>
@@ -240,6 +241,9 @@ function KanbanCardView({
           </div>
           <div className="text-xs font-semibold mt-0.5 leading-snug">{card.title}</div>
           <div className="text-[10px] text-muted mt-1">{card.stack}</div>
+          {card.programNote ? (
+            <div className="text-[10px] text-accent-link mt-1.5 leading-snug">{card.programNote}</div>
+          ) : null}
           {human ? (
             <div className="mt-2 rounded border border-warn/40 bg-warn/10 px-2 py-1 text-[10px] font-semibold text-warn">
               {card.humanAction}

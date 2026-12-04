@@ -1,5 +1,4 @@
 import { AppChrome } from "@/components/AppChrome";
-import { EstateMap } from "@/components/EstateMap";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { ProjectsBanner } from "@/components/ProjectsBanner";
 
@@ -21,7 +20,6 @@ export default function Home() {
             INTACC01 drill-down and the live COBOL sample factory.
           </p>
         </section>
-        <EstateMap />
         <KanbanBoard />
       </main>
     </AppChrome>

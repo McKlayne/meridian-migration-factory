@@ -16,34 +16,6 @@ export type MigrationCard = {
   column: KanbanColumnId;
 };
 
-export type EstateSaaSItem = {
-  id: string;
-  name: string;
-  role: string;
-  scopeNote: string;
-};
-
-export const ESTATE_SAAS_RETAIN: EstateSaaSItem[] = [
-  {
-    id: "saas-salesforce",
-    name: "Salesforce",
-    role: "CRM · retail & commercial pipeline",
-    scopeNote: "SaaS — not targeted for COBOL-style migration",
-  },
-  {
-    id: "saas-sap",
-    name: "SAP",
-    role: "ERP · finance & controlling modules",
-    scopeNote: "Retain / integrate only · out of factory scope",
-  },
-  {
-    id: "saas-slack",
-    name: "Slack",
-    role: "Collaboration · ops & engineering",
-    scopeNote: "SaaS — out of factory scope",
-  },
-];
-
 export const KANBAN_COLUMNS: {
   id: KanbanColumnId;
   title: string;
